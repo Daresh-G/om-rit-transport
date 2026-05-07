@@ -1,5 +1,6 @@
 from flask import Flask, render_template, session, redirect
 from flask_cors import CORS
+from flask_talisman import Talisman
 from app.models import db
 from app.auth import auth_bp
 from app.admin_api import admin_bp
@@ -15,6 +16,7 @@ load_dotenv()
 
 def create_app():
     app = Flask(__name__)
+    Talisman(app, content_security_policy=None) # CSP disabled for demo simplicity with Leaflet
 
     # Security Configurations
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'fallback-very-secret-key')

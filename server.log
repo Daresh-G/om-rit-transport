@@ -6,13 +6,14 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 631-326-424
-127.0.0.1 - - [07/May/2026 18:21:55] "[31m[1mPOST /api/auth/register HTTP/1.1[0m" 400 -
-127.0.0.1 - - [07/May/2026 18:21:55] "[31m[1mPOST /api/auth/register HTTP/1.1[0m" 400 -
-127.0.0.1 - - [07/May/2026 18:21:55] "POST /api/auth/login HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:55] "POST /api/tracking/update_location HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:55] "GET /api/tracking/eta/TN-01-AB-R01 HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:56] "POST /api/auth/login HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:56] "[35m[1mPOST /api/tracking/sos HTTP/1.1[0m" 201 -
-127.0.0.1 - - [07/May/2026 18:21:56] "POST /api/auth/login HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:56] "GET /api/admin/sos HTTP/1.1" 200 -
-127.0.0.1 - - [07/May/2026 18:21:56] "GET /api/admin/buses HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:27] "[31m[1mPOST /api/auth/register HTTP/1.1[0m" 400 -
+127.0.0.1 - - [07/May/2026 18:31:28] "[31m[1mPOST /api/auth/register HTTP/1.1[0m" 400 -
+127.0.0.1 - - [07/May/2026 18:31:28] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:28] "POST /api/tracking/update_location HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:28] "GET /api/tracking/eta/TN-01-AB-R01 HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:29] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:29] "[35m[1mPOST /api/tracking/sos HTTP/1.1[0m" 201 -
+127.0.0.1 - - [07/May/2026 18:31:29] "POST /api/auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:29] "GET /api/admin/sos HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:31:29] "GET /api/admin/buses HTTP/1.1" 200 -
+127.0.0.1 - - [07/May/2026 18:32:23] "HEAD /login HTTP/1.1" 200 -
