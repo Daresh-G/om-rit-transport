@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>🎓 Student <em>Dashboard</em></h1>
+        <div id="eta-container" class="card" style="padding: 10px 20px; border-color: var(--gold);">
+            <span style="font-size: 12px; color: var(--text2);">YOUR ASSIGNED BUS</span><br>
+            <strong id="assigned-bus-id">--</strong> | <span class="badge br" id="eta-val">Calculating ETA...</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <div class="card" style="padding: 0; overflow: hidden; height: 500px;">
+            <div id="map" style="height: 100%; width: 100%;"></div>
+        </div>
+
+        <div class="side-panel" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="card">
+                <h3>📋 My Route</h3>
+                <div id="route-info" style="margin-top: 10px; font-size: 14px; color: var(--text2);">
+                    Loading route details...
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🅿 Campus Parking</h3>
+                <div id="parking-info" style="margin-top: 10px; font-size: 13px;">
+                    <div class="badge br">Front of A Block</div>: 12 Slots Available
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔔 Announcements</h3>
+                <div style="font-size: 12px; color: var(--text2); margin-top: 10px;">
+                    • Bus R01 is running 5 mins late today.<br>
+                    • Face registration is mandatory for all students.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+        <h3>All Scheduled Routes</h3>
+        <div class="tw" style="margin-top: 10px;">
+            <table>
+                <thead>
+                    <tr><th>Route</th><th>Name</th><th>Start Time</th><th>Status</th></tr>
+                </thead>
+                <tbody id="routes-table">
+                    <!-- Dynamic -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+let map, userMarker, busMarkers = {};
+
+async function initStudent() {
+    map = L.map('map').setView([13.0, 80.0], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const meRes = await fetch('/api/auth/me');
+    if (!meRes.ok) { window.location.href = '/login'; return; }
+    const me = await meRes.json();
+
+    document.getElementById('assigned-bus-id').innerText = me.bus_number || "None Assigned";
+
+    loadRoutes();
+    updateLiveTracking(me.bus_number);
+    setInterval(() => updateLiveTracking(me.bus_number), 10000);
+}
+
+async function loadRoutes() {
+    const res = await fetch('/api/admin/routes');
+    const routes = await res.json();
+    const tb = document.getElementById('routes-table');
+    tb.innerHTML = routes.map(r => `
+        <tr>
+            <td><strong>${r.id}</strong></td>
+            <td>${r.name}</td>
+            <td>${r.start_time}</td>
+            <td><span class="badge br">Scheduled</span></td>
+        </tr>
+    `).join('');
+}
+
+async function updateLiveTracking(assignedBusId) {
+    const res = await fetch('/api/tracking/live_buses');
+    const buses = await res.json();
+
+    buses.forEach(async b => {
+        if (!busMarkers[b.id]) {
+            busMarkers[b.id] = L.marker([b.lat, b.lng], {
+                icon: L.divIcon({className: 'logo-box', html: '🚌', iconSize: [30, 30]})
+            }).addTo(map);
+        } else {
+            busMarkers[b.id].setLatLng([b.lat, b.lng]);
+        }
+
+        if (b.id === assignedBusId || b.route_id === assignedBusId) {
+            const etaRes = await fetch('/api/tracking/eta/' + b.id);
+            const eta = await etaRes.json();
+            document.getElementById('eta-val').innerText = eta.eta_minutes + " mins away";
+            map.flyTo([b.lat, b.lng], 14);
+        }
+    });
+}
+
+window.onload = initStudent;
+</script>
+{% endblock %}

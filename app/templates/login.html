@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-wrap" style="min-height: calc(100vh - 54px); display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(ellipse at 50% 30%, rgba(245, 197, 24, 0.06) 0, transparent 55%);">
+    <div class="auth-box" style="background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 390px;">
+        <div class="auth-ico" style="width: 54px; height: 54px; background: var(--gold); border-radius: 12px; display: grid; place-items: center; margin: 0 auto 16px; font-size: 22px; box-shadow: 0 0 18px rgba(245, 197, 24, 0.3);">🔑</div>
+        <h2 style="font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 3px;">Sign In</h2>
+        <p style="color: var(--text2); font-size: 12px; text-align: center; margin-bottom: 18px;">Access the Ritians Transport System</p>
+
+        <div class="fg">
+            <label class="lbl">Username</label>
+            <input class="inp" id="username" placeholder="Enter username">
+        </div>
+        <div class="fg">
+            <label class="lbl">Password</label>
+            <input class="inp" id="password" type="password" placeholder="••••••">
+        </div>
+
+        <button class="btn bg" style="width: 100%; justify-content: center; margin-top: 3px;" onclick="doLogin()">Sign In →</button>
+
+        <div id="login-err" style="color: var(--red); font-size: 11.5px; margin-top: 10px; text-align: center; display: none;">
+            ❌ Invalid credentials
+        </div>
+
+        <div style="background: var(--bg3); border-radius: var(--r); padding: 8px 11px; font-size: 11px; color: var(--text2); margin-top: 15px;">
+            Admin: <b>admin</b> / <b>admin123</b><br>
+            Driver: <b>driver1</b> / <b>driver123</b>
+        </div>
+    </div>
+</div>
+
+<script>
+async function doLogin() {
+    const u = document.getElementById('username').value;
+    const p = document.getElementById('password').value;
+    const err = document.getElementById('login-err');
+
+    const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username: u, password: p})
+    });
+
+    if (res.ok) {
+        const data = await res.json();
+        if (data.role === 'admin') window.location.href = '/admin';
+        else if (data.role === 'driver') window.location.href = '/driver';
+        else window.location.href = '/student';
+    } else {
+        err.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="padding: 20px; max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>🚌 Driver <em>Dashboard</em></h1>
+        <div id="trip-status" class="card" style="padding: 10px 20px; border-color: var(--text3);">
+            <span style="font-size: 11px; color: var(--text2);">CURRENT STATUS</span><br>
+            <strong id="status-val">OFFLINE</strong>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="card">
+            <h3>⚡ Bus Controls</h3>
+            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;">
+                <button id="start-btn" class="btn bg" style="width: 100%; justify-content: center; height: 50px; font-size: 16px;" onclick="toggleTrip()">🚀 START TRIP</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn bo" style="flex: 1; justify-content: center;" onclick="updateStatus('regular')">🟡 REGULAR</button>
+                    <button class="btn bo" style="flex: 1; justify-content: center; color: var(--red); border-color: var(--red);" onclick="updateStatus('late')">🔴 LATE</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <label class="lbl">Passengers Onboard</label>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <button class="btn bo" style="width: 40px; height: 40px; justify-content: center;" onclick="adjPax(-1)">-</button>
+                    <strong style="font-size: 24px; color: var(--gold);" id="pax-val">0</strong>
+                    <button class="btn bo" style="width: 40px; height: 40px; justify-content: center;" onclick="adjPax(1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📍 Live GPS</h3>
+            <div id="driver-map" style="height: 200px; width: 100%; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border);"></div>
+            <div style="font-size: 11px; color: var(--text2); margin-top: 10px;" id="gps-info">
+                GPS: Not broadcasting.
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+        <h3>🎥 AI Face Attendance</h3>
+        <div style="display: flex; gap: 20px; align-items: center; margin-top: 10px;">
+            <div style="width: 120px; height: 90px; background: #000; border-radius: 8px; display: grid; place-items: center; font-size: 24px;">📷</div>
+            <div style="flex: 1;">
+                <div id="ai-status" class="badge br">SYSTEM STANDBY</div>
+                <div style="font-size: 12px; color: var(--text2); margin-top: 5px;" id="last-scan">
+                    Start trip to enable automatic face scanning.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let isTripActive = false;
+let driverMap, driverMarker;
+let busId = "TN-01-AB-R01"; // Demo default
+
+async function initDriver() {
+    driverMap = L.map('driver-map').setView([13.0, 80.0], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(driverMap);
+
+    const meRes = await fetch('/api/auth/me');
+    if (meRes.ok) {
+        const me = await meRes.json();
+        busId = me.bus_number || busId;
+    }
+}
+
+async function toggleTrip() {
+    isTripActive = !isTripActive;
+    const btn = document.getElementById('start-btn');
+    const status = document.getElementById('status-val');
+
+    if (isTripActive) {
+        btn.innerText = "🛑 END TRIP";
+        btn.className = "btn bd";
+        status.innerText = "ONLINE";
+        status.parentElement.style.borderColor = "var(--green)";
+        startGpsBroadcast();
+    } else {
+        btn.innerText = "🚀 START TRIP";
+        btn.className = "btn bg";
+        status.innerText = "OFFLINE";
+        status.parentElement.style.borderColor = "var(--text3)";
+    }
+}
+
+function startGpsBroadcast() {
+    if (!isTripActive) return;
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        const {latitude, longitude} = pos.coords;
+        if (!driverMarker) {
+            driverMarker = L.marker([latitude, longitude]).addTo(driverMap);
+        } else {
+            driverMarker.setLatLng([latitude, longitude]);
+        }
+        driverMap.panTo([latitude, longitude]);
+
+        await fetch('/api/tracking/update_location', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                bus_id: busId,
+                lat: latitude,
+                lng: longitude,
+                speed: 35
+            })
+        });
+
+        document.getElementById('gps-info').innerText = `GPS: Broadcasting at ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+
+        if (isTripActive) setTimeout(startGpsBroadcast, 5000);
+    });
+}
+
+async function adjPax(v) {
+    const el = document.getElementById('pax-val');
+    let count = parseInt(el.innerText) + v;
+    if (count < 0) count = 0;
+    el.innerText = count;
+}
+
+window.onload = initDriver;
+</script>
+{% endblock %}

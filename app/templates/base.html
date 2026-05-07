@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Ritians Transport — RIT Chennai</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--bg2:#0d0f15;--bg3:#12151e;--bg4:#181c27;--bg5:#1e2330;
+  --gold:#F5C518;--gold2:#FFD84D;--gold3:#D4A410;--goldA:rgba(245,197,24,0.12);
+  --text:#F0F2F8;--text2:#8A90A8;--text3:#3E4560;
+  --green:#22C55E;--red:#EF4444;--orange:#F97316;--blue:#3B82F6;
+  --border:rgba(245,197,24,0.1);--border2:rgba(245,197,24,0.25);
+  --shadow:0 8px 32px rgba(0,0,0,0.6);
+  --r:8px;--r2:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--gold3);border-radius:2px}
+
+/* ─ TOPBAR ─ */
+#bar{position:fixed;top:0;left:0;right:0;z-index:999;height:54px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer}
+.logo-box{width:34px;height:34px;background:var(--gold);border-radius:8px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.logo-text{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;letter-spacing:.3px}
+.logo-text span{color:var(--gold)}
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:9px;padding:3px;border:1px solid var(--border)}
+.tab{padding:5px 14px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:.2s;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--bg4)}
+.tab.on{background:var(--gold);color:#000;font-weight:700}
+.bar-right{display:flex;align-items:center;gap:10px}
+
+/* ─ PAGES ─ */
+#main{margin-top:54px;min-height:calc(100vh - 54px)}
+.pg{display:none}.pg.on{display:block}
+
+/* ─ ATOMS ─ */
+.btn{padding:7px 16px;border-radius:var(--r);border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bg{background:var(--gold);color:#000}.bg:hover{background:var(--gold2);transform:translateY(-1px)}
+.bo{background:transparent;border:1px solid var(--border2);color:var(--gold)}.bo:hover{background:var(--goldA)}
+.bd{background:var(--red);color:#fff}.bd:hover{background:#dc2626}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:16px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.br{background:rgba(245,197,24,.14);color:var(--gold);border:1px solid rgba(245,197,24,.28)}
+.bl{background:rgba(239,68,68,.14);color:var(--red);border:1px solid rgba(239,68,68,.28)}
+.card{background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);padding:16px}
+.inp{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12.5px;outline:none;transition:.18s}
+.lbl{display:block;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.fg{margin-bottom:11px}
+
+/* ─ SOS BUTTON (Global) ─ */
+.sos-btn{background:var(--red); color:#fff; font-weight:bold; animation: pulse 2s infinite;}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* TABLE */
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg3);padding:9px 13px;text-align:left;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 13px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:8px 16px;font-size:12px;z-index:9999;opacity:0;transition:opacity .22s;pointer-events:none;white-space:nowrap}
+#toast.sh{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="logo" onclick="window.location.href='/'">
+    <div class="logo-box">🚌</div>
+    <div class="logo-text"><span>Ritians</span> Transport</div>
+  </div>
+  <div class="tabs">
+    <a href="/student" class="tab {% if role == 'student' %}on{% endif %}">🎓 Student</a>
+    <a href="/driver" class="tab {% if role == 'driver' %}on{% endif %}">🚌 Driver</a>
+    <a href="/admin" class="tab {% if role == 'admin' %}on{% endif %}">👤 Admin</a>
+  </div>
+  <div class="bar-right">
+    <button class="btn sos-btn" onclick="triggerSOS()">🆘 SOS</button>
+    <div id="user-info" style="font-size: 12px; color: var(--text2);"></div>
+  </div>
+</div>
+
+<main id="main">
+    {% block content %}{% endblock %}
+</main>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+function showToast(msg, type='info') {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.className = 'sh ' + type;
+    setTimeout(() => t.className = '', 3000);
+}
+
+async function triggerSOS() {
+    if (!confirm("Confirm Emergency SOS Trigger? This will notify Admin and share your current location.")) return;
+
+    // Get location
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        const res = await fetch('/api/tracking/sos', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                message: "Emergency SOS triggered from Web Portal"
+            })
+        });
+        if (res.ok) showToast("SOS Sent Successfully", "red");
+        else showToast("Error sending SOS", "red");
+    }, (err) => {
+        showToast("Error getting location: " + err.message, "red");
+    });
+}
+
+// Check session
+async function checkSession() {
+    const res = await fetch('/api/auth/me');
+    if (res.ok) {
+        const user = await res.json();
+        document.getElementById('user-info').innerText = user.full_name + " (" + user.role + ")";
+    }
+}
+checkSession();
+</script>
+</body>
+</html>
