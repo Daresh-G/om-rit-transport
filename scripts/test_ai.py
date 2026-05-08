@@ -18,10 +18,10 @@ def test_ai():
 
     # 2. Compare
     print("\nComparing faces...")
-    match1, dist1 = face_ai.compare_faces(emb1, emb1_copy)
+    match1, dist1 = face_ai.compare(emb1, emb1_copy)
     print(f"Match same person: {match1} (dist: {dist1:.4f})")
 
-    match2, dist2 = face_ai.compare_faces(emb1, emb2)
+    match2, dist2 = face_ai.compare(emb1, emb2)
     print(f"Match different person: {match2} (dist: {dist2:.4f})")
 
     # 3. Identify
