@@ -60,8 +60,11 @@
 <script>
 let adminMap;
 async function initAdmin() {
-    adminMap = L.map('admin-map').setView([13.0, 80.0], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(adminMap);
+    adminMap = L.map('admin-map', {zoomControl: false}).setView([13.0, 80.0], 11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CartoDB'
+    }).addTo(adminMap);
+    L.control.zoom({position: 'bottomright'}).addTo(adminMap);
 
     refreshData();
     setInterval(refreshData, 10000);

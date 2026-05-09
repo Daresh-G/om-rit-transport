@@ -59,6 +59,25 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);colo
   100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }
 
+/* ANIMATED MARKERS */
+.bus-marker {
+    background: var(--gold);
+    border: 2px solid #000;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    box-shadow: 0 0 15px var(--gold);
+    transition: all 0.5s ease-in-out;
+}
+.bus-marker.late { background: var(--orange); box-shadow: 0 0 15px var(--orange); }
+.bus-marker.emergency { background: var(--red); box-shadow: 0 0 20px var(--red); animation: pulse 1s infinite; }
+
+@keyframes bus-move {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
 /* TABLE */
 .tw{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse}

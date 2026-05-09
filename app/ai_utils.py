@@ -10,12 +10,23 @@ class FaceAI:
         self.face_cascade = cv2.CascadeClassifier(cascade_path)
 
     def decode_image(self, base64_str):
-        if ',' in base64_str:
-            base64_str = base64_str.split(',')[1]
-        img_data = base64.b64decode(base64_str)
-        nparr = np.frombuffer(img_data, np.uint8)
-        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-        return img
+        try:
+            if ',' in base64_str:
+                base64_str = base64_str.split(',')[1]
+
+            # Ensure correct padding
+            base64_str = base64_str.strip()
+            missing_padding = len(base64_str) % 4
+            if missing_padding:
+                base64_str += '=' * (4 - missing_padding)
+
+            img_data = base64.b64decode(base64_str)
+            nparr = np.frombuffer(img_data, np.uint8)
+            img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+            return img
+        except Exception as e:
+            print(f"Error decoding image: {e}")
+            return None
 
     def get_descriptor(self, img):
         """Detects face and returns a normalized flat ROI."""

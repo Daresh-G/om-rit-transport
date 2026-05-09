@@ -60,8 +60,11 @@ let driverMap, driverMarker;
 let busId = "TN-01-AB-R01"; // Demo default
 
 async function initDriver() {
-    driverMap = L.map('driver-map').setView([13.0, 80.0], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(driverMap);
+    driverMap = L.map('driver-map', {zoomControl: false}).setView([13.0, 80.0], 13);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CartoDB'
+    }).addTo(driverMap);
+    L.control.zoom({position: 'bottomright'}).addTo(driverMap);
 
     const meRes = await fetch('/api/auth/me');
     if (meRes.ok) {

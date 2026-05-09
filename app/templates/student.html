@@ -56,11 +56,18 @@
 </div>
 
 <script>
-let map, userMarker, busMarkers = {};
+let map, userMarker, busMarkers = {}, routeLine;
 
 async function initStudent() {
-    map = L.map('map').setView([13.0, 80.0], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    map = L.map('map', {zoomControl: false}).setView([13.0, 80.0], 11);
+
+    map.on('movestart', () => map._userInteracting = true);
+    map.on('moveend', () => setTimeout(() => map._userInteracting = false, 5000));
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CartoDB'
+    }).addTo(map);
+    L.control.zoom({position: 'bottomright'}).addTo(map);
 
     const meRes = await fetch('/api/auth/me');
     if (!meRes.ok) { window.location.href = '/login'; return; }
@@ -78,13 +85,37 @@ async function loadRoutes() {
     const routes = await res.json();
     const tb = document.getElementById('routes-table');
     tb.innerHTML = routes.map(r => `
-        <tr>
+        <tr onclick="showRouteOnMap('${r.id}')" style="cursor: pointer;">
             <td><strong>${r.id}</strong></td>
             <td>${r.name}</td>
             <td>${r.start_time}</td>
-            <td><span class="badge br">Scheduled</span></td>
+            <td><span class="badge br">View Route</span></td>
         </tr>
     `).join('');
+}
+
+async function showRouteOnMap(routeId) {
+    if (routeLine) map.removeLayer(routeLine);
+
+    // In a real app, we'd fetch actual route geometry.
+    // Here we'll simulate it by connecting the bus to the campus.
+    const busesRes = await fetch('/api/tracking/live_buses');
+    const buses = await busesRes.json();
+    const bus = buses.find(b => b.route_id === routeId);
+
+    if (bus) {
+        const campus = [13.0087, 80.0051];
+        routeLine = L.polyline([[bus.lat, bus.lng], campus], {
+            color: 'var(--gold)',
+            weight: 4,
+            opacity: 0.6,
+            dashArray: '10, 10',
+            lineJoin: 'round'
+        }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), {padding: [50, 50]});
+    } else {
+        showToast("Bus not currently online for " + routeId);
+    }
 }
 
 async function updateLiveTracking(assignedBusId) {
@@ -92,19 +123,27 @@ async function updateLiveTracking(assignedBusId) {
     const buses = await res.json();
 
     buses.forEach(async b => {
+        let markerClass = 'bus-marker';
+        if (b.status === 'late') markerClass += ' late';
+
         if (!busMarkers[b.id]) {
             busMarkers[b.id] = L.marker([b.lat, b.lng], {
-                icon: L.divIcon({className: 'logo-box', html: '🚌', iconSize: [30, 30]})
+                icon: L.divIcon({className: markerClass, html: '🚌', iconSize: [36, 36]})
             }).addTo(map);
         } else {
             busMarkers[b.id].setLatLng([b.lat, b.lng]);
+            busMarkers[b.id].setIcon(L.divIcon({className: markerClass, html: '🚌', iconSize: [36, 36]}));
         }
 
         if (b.id === assignedBusId || b.route_id === assignedBusId) {
             const etaRes = await fetch('/api/tracking/eta/' + b.id);
             const eta = await etaRes.json();
             document.getElementById('eta-val').innerText = eta.eta_minutes + " mins away";
-            map.flyTo([b.lat, b.lng], 14);
+
+            // Only fly to if it's the first time or we aren't interacting
+            if (!map._userInteracting) {
+                map.flyTo([b.lat, b.lng], 14, {animate: true, duration: 2});
+            }
         }
     });
 }
